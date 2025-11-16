@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Farmer Registry - Check Enrollment Status</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background: #eef1f2;
+      color: #5b5b5b;
+      line-height: 1.5;
+    }
+
+    header {
+      background: white;
+      padding: 15px 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .logos img {
+      height: 37px;
+    }
+
+    .content_body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .beadcrumsdiv {
+      margin-bottom: 20px;
+    }
+
+    .beadcrumsdiv h4 {
+      color: #333;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .bodymaindiv {
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .form_control {
+      margin-bottom: 25px;
+    }
+
+    .form_control label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .radiodiv {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .radiodiv label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .radiodiv input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .checkmark {
+      position: absolute;
+      left: 0;
+      height: 20px;
+      width: 20px;
+      background-color: #fff;
+      border: 2px solid #ddd;
+      border-radius: 50%;
+    }
+
+    .radiodiv input[type="radio"]:checked ~ .checkmark {
+      background-color: #3b82f6;
+      border-color: #3b82f6;
+    }
+
+    .checkmark:after {
+      content: "";
+      position: absolute;
+      display: none;
+      top: 4px;
+      left: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .radiodiv input[type="radio"]:checked ~ .checkmark:after {
+      display: block;
+    }
+
+    .four_col {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+
+    button {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    button[type="submit"] {
+      background: #3b82f6;
+      color: white;
+      min-width: 120px;
+    }
+
+    button[type="submit"]:hover {
+      background: #2563eb;
+    }
+
+    button[type="submit"]:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    button[type="button"] {
+      background: #6b7280;
+      color: white;
+    }
+
+    button[type="button"]:hover {
+      background: #4b5563;
+    }
+
+    .btm_btn {
+      margin-top: 30px;
+      text-align: left;
+    }
+
+    .spinner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(235, 241, 234, 0.95);
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .spinner img {
+      width: 80px;
+    }
+
+    .result-section {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .result-section h5 {
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .result-item {
+      display: flex;
+      margin-bottom: 10px;
+      padding: 10px;
+      background: white;
+      border-radius: 4px;
+    }
+
+    .result-label {
+      font-weight: 600;
+      min-width: 150px;
+      color: #555;
+    }
+
+    .result-value {
+      color: #333;
+    }
+
+    .status-approved {
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    .status-rejected {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .status-active {
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .status-inactive {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .error-message {
+      color: #dc2626;
+      background: #fef2f2;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .success-message {
+      color: #16a34a;
+      background: #f0fdf4;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .four_col {
+        grid-template-columns: 1fr;
+      }
+      
+      .radiodiv {
+        gap: 15px;
+      }
+      
+      .content_body {
+        padding: 15px;
+      }
+      
+      .bodymaindiv {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a title="Agri Stack" class="logos">
+      <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjQwIiB2aWV3Qm94PSIwIDAgMTUwIDQwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxNTAiIGhlaWdodD0iNDAiIGZpbGw9IiMzM0NDOTkiIHJ4PSI0Ii8+PHRleHQgeD0iNzUiIHk9IjI1IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCI+QUdSSVNUQUNLPC90ZXh0Pjwvc3ZnPg==" alt="Agri Stack">
+    </a>
+  </header>
+
+  <div class="content_body">
+    <div class="beadcrumsdiv">
+      <h4>Check Enrollment Status</h4>
+    </div>
+    
+    <div class="bodymaindiv register_sec">
+      <div class="bodymaindiv_inner">
+        <div class="formmaindiv">
+          <form id="statusForm" class="form_filter withdaterange body_form">
+            <div class="w-100 enrol_form">
+              <div class="form_control">
+                <label>Check Status Against</label>
+                <div class="radiodiv">
+                  <label>
+                    <input type="radio" name="checkType" value="ENROLLMENT" checked>
+                    Enrollment ID
+                    <div class="checkmark"></div>
+                  </label>
+                  <label>
+                    <input type="radio" name="checkType" value="FARMER_ID">
+                    Farmer Id
+                    <div class="checkmark"></div>
+                  </label>
+                  <label>
+                    <input type="radio" name="checkType" value="AADHAAR">
+                    Aadhaar Number
+                    <div class="checkmark"></div>
+                  </label>
+                </div>
+              </div>
+              
+              <div class="farm_registry_details">
+                <div class="four_col">
+                  <div class="form_control">
+                    <label id="inputLabel">Enrollment ID</label>
+                    <input type="text" id="enrollmentInput" placeholder="Enter Enrollment ID" required>
+                  </div>
+                  
+                  <div class="form_control hidelabelinmobile">
+                    <label>&nbsp;</label>
+                    <button type="submit" id="checkBtn">Check</button>
+                  </div>
+                </div>
+                
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+                
+                <div class="result-section" id="resultSection">
+                  <h5>Enrollment Status Details</h5>
+                  <div class="result-item">
+                    <span class="result-label">Enrollment ID:</span>
+                    <span class="result-value" id="resultEnrollmentId">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Farmer Name:</span>
+                    <span class="result-value" id="resultFarmerName">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Father Name:</span>
+                    <span class="result-value" id="resultFatherName">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Mobile Number:</span>
+                    <span class="result-value" id="resultMobile">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Enrollment Status:</span>
+                    <span class="result-value" id="resultEnrollmentStatus">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Approval Status:</span>
+                    <span class="result-value" id="resultApprovalStatus">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Registration Date:</span>
+                    <span class="result-value" id="resultRegDate">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">District:</span>
+                    <span class="result-value" id="resultDistrict">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Block:</span>
+                    <span class="result-value" id="resultBlock">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Village:</span>
+                    <span class="result-value" id="resultVillage">-</span>
+                  </div>
+                </div>
+                
+                <div class="btm_btn">
+                  <button type="button" id="backBtn">Back</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spinner" id="spinner">
+    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyNSIgY3k9IjI1IiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM0I4MkY2IiBzdHJva2Utd2lkdGg9IjQiPjxhbmltYXRlVHJhbnNmb3JtIGF0dHJpYnV0ZU5hbWU9InRyYW5zZm9ybSIgdHlwZT0icm90YXRlIiBmcm9tPSIwIDI1IDI1IiB0bz0iMzYwIDI1IDI1IiBkdXI9IjFzIiByZXBlYXRDb3VudD0iaW5kZWZpbml0ZSIvPjwvY2lyY2xlPjwvc3ZnPg==" alt="Loading...">
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('statusForm');
+      const enrollmentInput = document.getElementById('enrollmentInput');
+      const inputLabel = document.getElementById('inputLabel');
+      const checkBtn = document.getElementById('checkBtn');
+      const backBtn = document.getElementById('backBtn');
+      const spinner = document.getElementById('spinner');
+      const resultSection = document.getElementById('resultSection');
+      const errorMessage = document.getElementById('errorMessage');
+      const successMessage = document.getElementById('successMessage');
+      const radioButtons = document.querySelectorAll('input[name="checkType"]');
+
+      // Netlify function URL (aapka actual URL yahan aayega)
+      const NETLIFY_FUNCTION_URL = '/.netlify/functions/check-enrollment';
+
+      // Update input label and placeholder
+      radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+          if (this.value === 'ENROLLMENT') {
+            inputLabel.textContent = 'Enrollment ID';
+            enrollmentInput.placeholder = 'Enter Enrollment ID';
+          } else if (this.value === 'FARMER_ID') {
+            inputLabel.textContent = 'Farmer Id';
+            enrollmentInput.placeholder = 'Enter Farmer Id';
+          } else if (this.value === 'AADHAAR') {
+            inputLabel.textContent = 'Aadhaar Number';
+            enrollmentInput.placeholder = 'Enter Aadhaar Number';
+          }
+          
+          resultSection.style.display = 'none';
+          errorMessage.style.display = 'none';
+          successMessage.style.display = 'none';
+        });
+      });
+
+      // Form submission - REAL API CALL
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const selectedType = document.querySelector('input[name="checkType"]:checked').value;
+        const inputValue = enrollmentInput.value.trim();
+        
+        if (!inputValue) {
+          showError(`Please enter ${getFieldName(selectedType)}`);
+          return;
+        }
+
+        if (selectedType === 'AADHAAR' && !/^\d{12}$/.test(inputValue)) {
+          showError('Please enter valid 12-digit Aadhaar number');
+          return;
+        }
+
+        showLoading(true);
+        
+        try {
+          // REAL API CALL through Netlify function
+          const result = await fetchEnrollmentStatus(selectedType, inputValue);
+          
+          console.log('API Result:', result);
+          
+          if (result && result.success) {
+            showSuccess('Status retrieved successfully');
+            displayResult(result.data || result);
+          } else {
+            showError(result?.message || 'No enrollment record found');
+          }
+        } catch (error) {
+          console.error('API Error:', error);
+          showError('Network error. Please try again.');
+        } finally {
+          showLoading(false);
+        }
+      });
+
+      // Back button
+      backBtn.addEventListener('click', function() {
+        window.history.back();
+      });
+
+      // Helper functions
+      function getFieldName(type) {
+        const names = {
+          'ENROLLMENT': 'Enrollment ID',
+          'FARMER_ID': 'Farmer Id', 
+          'AADHAAR': 'Aadhaar Number'
+        };
+        return names[type] || 'Enrollment ID';
+      }
+
+      function showLoading(show) {
+        spinner.style.display = show ? 'flex' : 'none';
+        checkBtn.disabled = show;
+      }
+
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = 'block';
+        successMessage.style.display = 'none';
+        resultSection.style.display = 'none';
+      }
+
+      function showSuccess(message) {
+        successMessage.textContent = message;
+        successMessage.style.display = 'block';
+        errorMessage.style.display = 'none';
+      }
+
+      function displayResult(data) {
+        // Display actual API response data
+        document.getElementById('resultEnrollmentId').textContent = data.enrollmentNumber || data.enrollmentId || data.searchValue || '-';
+        document.getElementById('resultFarmerName').textContent = data.farmerName || data.name || '-';
+        document.getElementById('resultFatherName').textContent = data.fatherName || data.parentName || '-';
+        document.getElementById('resultMobile').textContent = data.mobileNumber || data.phone || '-';
+        document.getElementById('resultDistrict').textContent = data.district || data.districtName || '-';
+        document.getElementById('resultBlock').textContent = data.block || data.blockName || '-';
+        document.getElementById('resultVillage').textContent = data.village || data.villageName || '-';
+        document.getElementById('resultRegDate').textContent = data.registrationDate || data.createdDate || '-';
+        
+        const enrollmentStatusElement = document.getElementById('resultEnrollmentStatus');
+        enrollmentStatusElement.textContent = data.enrollmentStatus || data.status || '-';
+        enrollmentStatusElement.className = 'result-value';
+        if (data.enrollmentStatus) {
+          const status = data.enrollmentStatus.toLowerCase();
+          if (status.includes('active') || status.includes('approved') || status.includes('completed')) {
+            enrollmentStatusElement.classList.add('status-active');
+          } else if (status.includes('inactive') || status.includes('rejected')) {
+            enrollmentStatusElement.classList.add('status-inactive');
+          } else if (status.includes('pending')) {
+            enrollmentStatusElement.classList.add('status-pending');
+          }
+        }
+        
+        const approvalStatusElement = document.getElementById('resultApprovalStatus');
+        approvalStatusElement.textContent = data.approvalStatus || data.approvalState || '-';
+        approvalStatusElement.className = 'result-value';
+        if (data.approvalStatus) {
+          const status = data.approvalStatus.toLowerCase();
+          if (status.includes('approved') || status.includes('success')) {
+            approvalStatusElement.classList.add('status-approved');
+          } else if (status.includes('pending') || status.includes('processing')) {
+            approvalStatusElement.classList.add('status-pending');
+          } else if (status.includes('rejected') || status.includes('failed')) {
+            approvalStatusElement.classList.add('status-rejected');
+          }
+        }
+        
+        resultSection.style.display = 'block';
+      }
+
+      // REAL API CALL through Netlify function
+      async function fetchEnrollmentStatus(searchType, searchValue) {
+        const response = await fetch(NETLIFY_FUNCTION_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            searchType: searchType,
+            searchValue: searchValue
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        return await response.json();
+      }
+    });
+  </script>
+</body>
+</html>
