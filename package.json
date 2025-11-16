@@ -1,0 +1,8 @@
+{
+  "name": "farmer-registry",
+  "version": "1.0.0",
+  "description": "Farmer Registry Status Check",
+  "dependencies": {
+    "node-fetch": "^2.6.7"
+  }
+}
